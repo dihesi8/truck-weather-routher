@@ -1,4 +1,5 @@
 import math
+from urllib.parse import urlparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
@@ -15,13 +16,21 @@ class ApiError(Exception):
     pass
 
 
+def _host(url):
+    return urlparse(url).hostname
+
+
 def _get(url, **kw):
     try:
         r = requests.get(url, headers=HEADERS, timeout=25, **kw)
-        r.raise_for_status()
-        return r.json()
     except requests.RequestException as exc:
-        raise ApiError(f"Upstream request failed: {exc}") from exc
+        raise ApiError(f"Could not reach {_host(url)}: {exc}") from exc
+    if r.status_code != 200:
+        raise ApiError(f"{_host(url)} returned {r.status_code}")
+    try:
+        return r.json()
+    except ValueError:
+        raise ApiError(f"{_host(url)} sent an unexpected response: {r.text[:80]!r}") from None
 
 
 def geocode(query):
@@ -29,10 +38,17 @@ def geocode(query):
     hit = cache.get(key)
     if hit:
         return hit
-    data = _get("https://nominatim.openstreetmap.org/search", params={"q": query, "format": "json", "limit": 1})
-    if not data:
-        raise ApiError(f"Could not find a location for '{query}'.")
-    out = {"lat": float(data[0]["lat"]), "lng": float(data[0]["lon"]), "name": data[0]["display_name"]}
+    place = query.split(",")[0].strip()
+    found = _get("https://geocoding-api.open-meteo.com/v1/search", params={"name": place, "count": 1, "language": "en"})
+    result = (found.get("results") or [None])[0]
+    if result:
+        name = ", ".join(filter(None, [result["name"], result.get("admin1"), result.get("country")]))
+        out = {"lat": result["latitude"], "lng": result["longitude"], "name": name}
+    else:
+        data = _get("https://nominatim.openstreetmap.org/search", params={"q": query, "format": "json", "limit": 1})
+        if not data:
+            raise ApiError(f"Could not find a location for '{query}'.")
+        out = {"lat": float(data[0]["lat"]), "lng": float(data[0]["lon"]), "name": data[0]["display_name"]}
     cache.set(key, out, 86400)
     return out
 
