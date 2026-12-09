@@ -1,0 +1,20 @@
+:root{--ink:#14213d;--paper:#f6f7f9;--line:#d9dde6;--sign:#f5b700;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0}
+.app{display:grid;grid-template-columns:380px 1fr;height:100vh}
+aside{overflow:auto;padding:18px;background:var(--paper);border-right:1px solid var(--line)}
+h1{margin:0 0 12px;font-size:1.5rem;letter-spacing:-.02em}
+form{display:grid;gap:10px}label{display:grid;gap:4px;font-size:.85rem;font-weight:600}
+input,select{padding:9px;border:1px solid var(--line);border-radius:6px;font:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.go{padding:11px;border:0;border-radius:6px;background:var(--sign);color:var(--ink);font-weight:700;cursor:pointer}.go:disabled{opacity:.6}
+.card{display:block;width:100%;text-align:left;margin-top:10px;padding:12px;background:#fff;border:2px solid var(--line);border-radius:8px;cursor:pointer;font:inherit;color:inherit}
+.card.active{border-color:var(--ink)}.row{display:flex;justify-content:space-between}
+.badge{background:var(--ink);color:#fff;border-radius:99px;padding:1px 9px;font-size:.75rem}
+.muted{font-size:.82rem;color:#55627d;margin:4px 0}.error{color:#b42318;font-weight:600}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:6px 0;background:var(--line)}.bar i{display:block}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700}table{width:100%;font-size:.8rem;border-collapse:collapse}td{padding:3px 4px;border-bottom:1px solid var(--line)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+main{position:relative}.map{height:100%;width:100%}
+.slider{position:absolute;z-index:1000;left:16px;right:16px;bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#fffffff2;padding:10px 14px;border-radius:10px;box-shadow:0 2px 12px #0003;font-size:.85rem}
+.slider input[type=range]{flex:1;min-width:140px}.legend em{font-style:normal;margin-left:8px}
+@media(max-width:800px){.app{grid-template-columns:1fr;grid-template-rows:auto 60vh;height:auto}}
